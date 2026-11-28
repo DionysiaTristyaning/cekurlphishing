@@ -100,6 +100,12 @@ def test_alasan_maksimal_empat():
     assert scoring.alasan({}) == []
 
 
+def test_akhiran_kode_negara_bukan_alasan():
+    # Data latih: phishing 42,4% (kode negara) vs 42,9% (lainnya) -> tidak dijadikan alasan
+    assert scoring.alasan({"tld_is_cc": 1}) == []
+    assert not any("kode negara" in kalimat for _, kalimat in scoring.PEMICU)
+
+
 def test_ambil_host():
     assert scoring.ambil_host("https://www.nsf.gov/a?b=1") == "www.nsf.gov"
     assert scoring.ambil_host("contoh.com/a") == "contoh.com"

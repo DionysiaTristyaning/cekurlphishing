@@ -36,6 +36,7 @@ Terakhir diperbarui: 27-11-2026. Baca ini dulu sebelum melanjutkan.
 | Alamat IP (27-11) | **Tidak ditolak**, tetap dinilai model (fitur `is_ip`, tanda phishing klasik). Batasan IPv4 saja dan cek bentuk saja ditulis di Keterbatasan |
 | Keterbatasan (27-11) | Mengikuti notebook. Kalimat spec "hasil per domain jauh lebih rendah daripada split acak" **dihapus** karena notebook Bab 4 Cell 18 mencatat selisihnya hanya ~0,006 F1 |
 | Arti 15 fitur (27-11) | Disamakan persis dengan `arti_fitur` notebook Bab 3 Cell 17 |
+| Alasan kode negara (28-11) | Pemicu `tld_is_cc` **dihapus** dari kalimat alasan. Crosstab data latih di Colab: phishing 42,4% (kode negara) vs 42,9% (lainnya), jadi klaim spec "lebih sering phishing" tidak didukung. Model tidak berubah |
 | Bukan URL (27-11) | Ditolak bila host kurang dari 2 bagian bertitik (kecuali IP) atau mengandung spasi. Contoh: "halo dunia", "abc", "12345". Hanya validasi input; fitur dan model tidak berubah |
 
 ## Notebook lengkap (27-11-2026, `Deteksi_URL_Phishing_SkenarioB (2).ipynb`)
@@ -47,9 +48,15 @@ Terakhir diperbarui: 27-11-2026. Baca ini dulu sebelum melanjutkan.
 - `model_info.json` sudah disalin dari Downloads ke `phishing-checker/`.
 - Bukti untuk laporan: di notebook (Bab 4 Cell 11) teks "bukan url" diberi skor 0,424 dan teks kosong 0,991 oleh model. Karena itu aplikasi menolak input seperti ini sebelum sampai ke model.
 
+## Deploy (28-11-2026)
+
+- **Sudah online di Vercel: https://phishingchecker-tau.vercel.app** (proyek `phishingchecker`, tim Hobby `bookpos`, Root Directory `phishing-checker`, preset **Other**). Setiap `git push` ke `main` otomatis deploy ulang.
+- Dicek: halaman tampil, `/api/info` = XGBoost, ambang 0,5, mode pratinjau mati; URL ilustrasi phishing BRI → merah, google.com → hijau, "halo dunia" → ditolak. Model dari Colab dimuat langsung di Linux (tanpa `dev_windows.py`).
+- Deploy pertama gagal `LAMBDA_SIZE_EXCEEDED` (533,5 MB > 500 MB): paket `xgboost` di Linux ikut memasang library NVIDIA 205 MB. Diganti `xgboost-cpu==3.4.1` (versi sama, tanpa GPU) → ±267 MB. 71 tes + parity tetap lulus.
+
 ## Belum diputuskan / masih ditunggu
 
-1. **Platform deploy: Vercel atau Streamlit.** Belum dipilih. Kode sekarang versi Vercel. Kalau Vercel, Bab 1 dan Bab 6 laporan perlu diubah (sekarang tertulis "berbasis Streamlit").
+1. ~~Platform deploy~~ **Vercel** (dipilih 28-11-2026). **Bab 1 dan Bab 6 laporan perlu diubah** dari "berbasis Streamlit" menjadi aplikasi web di Vercel.
 2. ~~File model~~ **selesai**: `model_phishing.joblib` dan `golden_cases.csv` sudah di `phishing-checker/`. **71 tes lulus dengan model asli**, termasuk parity (skor = notebook, toleransi 1e-6). Screenshot di `pratinjau_ui/` sudah versi model asli (7 gambar).
    - Catatan teknis: model XGBoost dari Colab (Linux) tidak bisa dimuat langsung di Windows karena format `rng_state` berbeda ("input stream corrupted"). Berkas tidak rusak. `dev_windows.py` (tidak ikut deploy) menyesuaikan hanya di Windows untuk tes dan pratinjau lokal. Di Vercel (Linux) berkas asli dimuat langsung.
    - Server lokal dengan model asli: `.venv-colab\Scripts\python.exe dev_server.py`.

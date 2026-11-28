@@ -46,9 +46,10 @@ PEMICU: list[tuple[Callable[[Mapping], bool], str]] = [
      "Nama domain memuat banyak angka."),
     (lambda f: f.get("host_hyphens", 0) >= 2,
      "Nama domain memuat banyak tanda hubung."),
-    (lambda f: f.get("tld_is_cc", 0) == 1,
-     "Akhiran domain berupa kode negara; pada data latih akhiran seperti ini lebih sering "
-     "muncul pada URL phishing."),
+    # Pemicu tld_is_cc dari spec dihapus (28-11-2026, disetujui pemilik proyek):
+    # crosstab di Colab menunjukkan proporsi phishing pada data latih 42,4% untuk akhiran
+    # kode negara vs 42,9% untuk lainnya, jadi klaim "lebih sering phishing" tidak didukung data.
+    # Fitur tld_is_cc tetap dipakai model; hanya kalimat alasannya yang dihapus.
 ]
 MAKS_ALASAN = 4
 

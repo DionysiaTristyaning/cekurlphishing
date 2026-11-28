@@ -18,6 +18,7 @@ Spesifikasi awal ada di `../systemdesign.md.md`, dengan perubahan di bawah ini.
 | 3 tombol "Coba contoh" yang mengisi input | **Contoh perbandingan teks saja (tidak bisa diklik)**: login resmi BRI vs. URL phishing ilustrasi untuk halaman yang sama | Permintaan pemilik proyek |
 | "Hal yang diperhatikan" | **Alasan** berbentuk kalimat: "Berdasarkan alamat `host`, tautan ini terindikasi phishing karena: …" | Permintaan pemilik proyek. Tetap berlabel "Penjelasan perkiraan" |
 | (tidak ada) | Bagian **Tujuan & Manfaat** diringkas dari Bab 1 | Permintaan pemilik proyek |
+| Pemicu alasan `tld_is_cc == 1`: "Akhiran domain berupa kode negara; pada data latih akhiran seperti ini lebih sering muncul pada URL phishing." | **Dihapus** (28-11-2026). Fitur `tld_is_cc` tetap dipakai model | Dicek di Colab: phishing 42,4% pada akhiran kode negara vs 42,9% pada lainnya. Klaim tidak didukung data notebook |
 | Skor phishing = `predict_proba[:, 1]` | Tetap `predict_proba[:, 1]`, **sudah dipastikan dari notebook** | Dataset asli memakai Phishing = 0, tetapi notebook membalik label sebelum melatih (Bab 3 Cell 9: phishing = 1) dan mengekspor skor dengan `[:, 1]` (Bab 5 Cell 16). Bundle boleh menimpa lewat kunci `kelas_phishing` |
 | Bukan URL bila `num_labels == 0` dan `is_ip == 0` | Bukan URL bila host **kurang dari 2 bagian bertitik** (kecuali IP) **atau mengandung spasi** | Dengan `features.py` asli, "halo dunia" dan "abc" tetap punya 1 label sehingga akan dinilai model. Disetujui pemilik proyek 27-11-2026. Hanya validasi input, fitur dan model tidak berubah |
 
