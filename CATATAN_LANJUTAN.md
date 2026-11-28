@@ -9,7 +9,7 @@ Terakhir diperbarui: 27-11-2026. Baca ini dulu sebelum melanjutkan.
 - `phishing-checker/features.py` **sudah ada**, diambil apa adanya dari Bab 3 Cell 8 (93 baris, sama dengan keluaran notebook).
 - Semua tes lulus (69 lulus, 2 dilewati). Tes model masih memakai **model tiruan** (`tests/_palsu.py`), tetapi aturan input sudah diuji dengan `features.py` asli.
 - Screenshot tampilan ada di `pratinjau_ui/` (masih versi model tiruan).
-- Pratinjau lokal: `cd phishing-checker` lalu `.venv\Scripts\python.exe dev_server.py --pratinjau`, kemudian buka http://localhost:8000.
+- Menjalankan lokal (model asli): `cd phishing-checker` lalu `.venv-colab\Scripts\python.exe dev_server.py`, kemudian buka http://localhost:8000. Tes: `.venv-colab\Scripts\python.exe -m pytest`.
 
 ## Temuan dari notebook (27-11-2026)
 
@@ -43,7 +43,7 @@ Terakhir diperbarui: 27-11-2026. Baca ini dulu sebelum melanjutkan.
 - Semua sel Bab 1-5 sudah berjalan. **Model terbaik: XGBoost** (seri dengan Random Forest, dipilih karena selisih latih-val lebih kecil lalu AUC lebih tinggi).
 - Data uji (ambang 0,5): akurasi 0,8251 | presisi 0,9236 | recall 0,6421 | F1 0,7575 | Macro F1 0,8104 | ROC-AUC 0,8578. Target tercapai 2 dari 5 (presisi, ROC-AUC).
 - Versi Colab: Python 3.13, scikit-learn 1.6.1, xgboost 3.4.1, pandas 2.2.3, numpy 2.4.6, joblib 1.6.0. Sudah dipasang di `requirements.txt`, `.python-version` = 3.13.
-- `.venv-colab/` = venv lokal Python 3.13 dengan versi persis Colab, dipakai untuk tes parity. `.venv/` lama (Python 3.14) tetap untuk pratinjau.
+- `.venv-colab/` = venv lokal Python 3.13 dengan versi persis Colab, dipakai untuk tes dan server lokal. `.venv/` lama (Python 3.14: streamlit, playwright, versi library lain) **dihapus 28-11-2026** untuk hemat 715 MB; folder prototype kini ±307 MB. 71 tes tetap lulus. Bila perlu screenshot lagi, pasang playwright di `.venv-colab`.
 - `model_info.json` sudah disalin dari Downloads ke `phishing-checker/`.
 - Bukti untuk laporan: di notebook (Bab 4 Cell 11) teks "bukan url" diberi skor 0,424 dan teks kosong 0,991 oleh model. Karena itu aplikasi menolak input seperti ini sebelum sampai ke model.
 
@@ -55,7 +55,7 @@ Terakhir diperbarui: 27-11-2026. Baca ini dulu sebelum melanjutkan.
    - Server lokal dengan model asli: `.venv-colab\Scripts\python.exe dev_server.py`.
 3. ~~Versi library~~ selesai.
 4. **Cek ulang** bahwa `https://ib.bri.co.id/` memang alamat login resmi BRI.
-5. ~~Upload ke GitHub~~ **selesai 28-11-2026**: https://github.com/DionysiaTristyaning/phishingurlcek (branch `main`, 39 file, tanpa `.venv`). Perubahan berikutnya: `git add .`, `git commit -m "..."`, `git push`.
+5. ~~Upload ke GitHub~~ **selesai 28-11-2026**: https://github.com/DionysiaTristyaning/cekurlphishing (branch `main`, 1 commit, 39 file, tanpa `.venv`). Push dilakukan pemilik proyek sendiri; Claude hanya memandu, tanpa co-author. Repo lama `phishingurlcek` sudah dihapus. Perubahan berikutnya: `git add .`, `git commit -m "..."`, `git push` (dijalankan pemilik proyek).
 
 ## Langkah berikutnya
 

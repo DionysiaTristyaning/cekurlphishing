@@ -48,8 +48,8 @@ Tanpa berkas notebook, API menjawab galat 500 dengan pesan yang menyebut berkas 
 
 ```bash
 cd phishing-checker
-python -m venv .venv
-.venv\Scripts\activate            # Windows  (macOS/Linux: source .venv/bin/activate)
+py -3.13 -m venv .venv-colab      # Python 3.13, sama dengan Colab
+.venv-colab\Scripts\activate      # Windows  (macOS/Linux: source .venv-colab/bin/activate)
 pip install -r requirements.txt pytest
 python dev_server.py              # model asli
 python dev_server.py --pratinjau  # model TIRUAN, hanya untuk melihat tampilan
@@ -77,7 +77,7 @@ Baris kepala pytest menunjukkan sumber uji:
 
 ## Deploy ke Vercel
 
-1. Unggah folder `phishing-checker/` ke repositori GitHub, termasuk keempat berkas notebook. `.venv/` jangan ikut (tambahkan ke `.gitignore`).
+1. Unggah folder `phishing-checker/` ke repositori GitHub, termasuk keempat berkas notebook. `.venv-colab/` jangan ikut (sudah ada di `.gitignore`).
 2. Di https://vercel.com/new, impor repositori. Bila `phishing-checker/` bukan akar repo, isi **Root Directory** = `phishing-checker`. **Framework Preset**: Other. Build Command dan Output Directory biarkan kosong.
 3. Klik **Deploy**. Vercel memasang `requirements.txt` untuk fungsi `api/*.py` dan menyajikan `public/` sebagai halaman.
 4. Buka URL hasil deploy, lalu coba satu URL.
