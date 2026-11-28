@@ -1,12 +1,14 @@
 # Pemeriksa URL Phishing
 
-Prototype Bab 6 laporan AM552 Data Science of IS. Aplikasi web satu halaman ini menilai **pola teks** alamat URL dengan model dari notebook (skenario B, 15 fitur host). Deploy ke **Vercel**: halaman statis di `public/` dan fungsi Python di `api/`.
+Prototype Bab 6 laporan AM552 Data Science of IS. Aplikasi web satu halaman ini menilai **pola teks** alamat URL dengan model dari notebook (skenario B, 15 fitur host, XGBoost). Halaman statis ada di `public/` dan fungsi Python di `api/`, di-deploy ke **Vercel**.
+
+**Aplikasi online:** https://phishingchecker-tau.vercel.app
 
 Aplikasi tidak pernah membuka, mengunduh, atau mencari URL yang dimasukkan. URL juga tidak disimpan atau dicatat: URL dikirim lewat badan POST (bukan query string), log server dimatikan, dan halaman tidak memakai cookie atau localStorage.
 
 Spesifikasi awal ada di `../systemdesign.md.md`, dengan perubahan di bawah ini.
 
-## Perubahan dari system design (disetujui pemilik proyek, 26-11-2026)
+## Perubahan dari system design (disetujui pemilik proyek)
 
 | System design | Sekarang | Alasan |
 |---|---|---|
@@ -21,29 +23,34 @@ Spesifikasi awal ada di `../systemdesign.md.md`, dengan perubahan di bawah ini.
 | Pemicu alasan `tld_is_cc == 1`: "Akhiran domain berupa kode negara; pada data latih akhiran seperti ini lebih sering muncul pada URL phishing." | **Dihapus** (28-11-2026). Fitur `tld_is_cc` tetap dipakai model | Dicek di Colab: phishing 42,4% pada akhiran kode negara vs 42,9% pada lainnya. Klaim tidak didukung data notebook |
 | Skor phishing = `predict_proba[:, 1]` | Tetap `predict_proba[:, 1]`, **sudah dipastikan dari notebook** | Dataset asli memakai Phishing = 0, tetapi notebook membalik label sebelum melatih (Bab 3 Cell 9: phishing = 1) dan mengekspor skor dengan `[:, 1]` (Bab 5 Cell 16). Bundle boleh menimpa lewat kunci `kelas_phishing` |
 | Bukan URL bila `num_labels == 0` dan `is_ip == 0` | Bukan URL bila host **kurang dari 2 bagian bertitik** (kecuali IP) **atau mengandung spasi** | Dengan `features.py` asli, "halo dunia" dan "abc" tetap punya 1 label sehingga akan dinilai model. Disetujui pemilik proyek 27-11-2026. Hanya validasi input, fitur dan model tidak berubah |
+| `xgboost` di `requirements.txt` | **`xgboost-cpu`** versi sama (3.4.1) | Di Linux, `xgboost` ikut memasang library NVIDIA 205 MB sehingga total 533 MB melebihi batas Vercel 500 MB. `xgboost-cpu` (tanpa GPU) total ±267 MB. Model tidak memakai GPU; tes parity tetap lulus |
 
 Label hijau sengaja **bukan** "valid" atau "aman", karena skor rendah tidak menjamin tautan aman (aturan keras no. 6).
 
-## Status
+## Status (28-11-2026)
 
 | Bagian | Status |
 |---|---|
 | Halaman (`public/`), API (`api/`), logika (`src/`) | Selesai |
-| Tes (`tests/`) | Lulus dengan **pengganti tes** (model tiruan) karena model belum ada |
-| `features.py` | **Sudah ada.** Diambil apa adanya dari notebook Bab 3 Cell 8 (93 baris, sama dengan keluaran notebook) |
-| `model_phishing.joblib`, `model_info.json`, `golden_cases.csv` | **Sudah ada** (XGBoost, dari notebook Bab 5 Cell 16). 71 tes lulus dengan model asli, termasuk parity |
-| Model XGBoost di Windows | Model dari Colab (Linux) menyimpan `rng_state` dalam format yang tidak terbaca XGBoost Windows. `dev_windows.py` (hanya tes dan `dev_server.py`, tidak ikut deploy) mengganti `rng_state` saat memuat di Windows. Prediksi tidak memakai pengacak; test_parity membuktikan skor tetap sama. Di Vercel (Linux) tidak diperlukan |
-| Versi library di `requirements.txt` | **Sudah sama dengan Colab** (Python 3.13). Tes parity memakai `.venv-colab/` dengan versi yang sama |
+| `features.py` | Diambil apa adanya dari notebook Bab 3 Cell 8 (93 baris) |
+| `model_phishing.joblib`, `model_info.json`, `golden_cases.csv` | Dari notebook Bab 5 Cell 16 (XGBoost) |
+| Versi library | Sama dengan Colab: Python 3.13, scikit-learn 1.6.1, xgboost 3.4.1 (`xgboost-cpu`), pandas 2.2.3, numpy 2.4.6, joblib 1.6.0 |
+| Tes | **72 lulus dengan model asli**, termasuk parity (skor aplikasi = notebook, toleransi 1e-6) |
+| Deploy Vercel | **Online.** 33 baris `golden_cases.csv` diuji ke situs: 31 keputusan sama dengan notebook, 0 berbeda, 2 masukan ekstrem ("bukan url", teks kosong) sengaja ditolak validasi |
 | URL resmi BRI di contoh perbandingan (`https://ib.bri.co.id/`) | Perlu dicek ulang oleh pemilik proyek |
 
-Tanpa berkas notebook, API menjawab galat 500 dengan pesan yang menyebut berkas mana yang kurang, dan halaman menampilkannya. Aplikasi tidak menebak.
+Bila berkas model hilang atau tidak cocok, API menjawab galat 500 dengan pesan yang menyebut masalahnya, dan halaman menampilkannya. Aplikasi tidak menebak.
 
-## Langkah melengkapi (wajib sebelum deploy)
+### Catatan: model XGBoost di Windows
+Model dari Colab (Linux) menyimpan `rng_state` (keadaan pengacak saat melatih) dalam format yang tidak terbaca XGBoost di Windows ("input stream corrupted"). Berkasnya tidak rusak. `dev_windows.py` mengganti `rng_state` saat memuat **hanya di Windows**, untuk tes dan `dev_server.py`. Prediksi tidak memakai pengacak, dan tes parity membuktikan skor tetap sama. Berkas ini tidak ikut deploy; Vercel (Linux) memuat model asli secara langsung.
 
-1. **Di Colab**, jalankan seluruh notebook (**Runtime → Run all**) sampai sel terakhir, Bab 5 Cell 16 "Menyimpan Model dan Berkas untuk Prototype". Sel itu sudah membuat dan mengunduh `model_phishing.joblib`, `model_info.json`, `golden_cases.csv`, dan `features.py`. Tidak perlu menambah sel baru.
-2. Taruh `model_phishing.joblib`, `model_info.json`, dan `golden_cases.csv` di folder `phishing-checker/`. `features.py` hasil unduhan boleh menimpa yang ada (isinya sama).
-3. Ganti versi di `requirements.txt` dengan isi `"versi"` di `model_info.json`.
-4. Jalankan tes. `test_parity.py` sekarang ikut berjalan dan membandingkan skor aplikasi dengan `skor_phishing` di `golden_cases.csv` (toleransi 1e-6).
+## Memperbarui model (bila notebook dijalankan ulang)
+
+1. Di Colab, jalankan seluruh notebook (**Runtime → Run all**) sampai Bab 5 Cell 16 "Menyimpan Model dan Berkas untuk Prototype". Sel itu membuat dan mengunduh `model_phishing.joblib`, `model_info.json`, `golden_cases.csv`, dan `features.py`.
+2. Ganti keempat berkas di folder `phishing-checker/`.
+3. Samakan versi di `requirements.txt` dengan isi `"versi"` di `model_info.json` (tetap pakai `xgboost-cpu`).
+4. Jalankan tes. `test_parity.py` harus lulus.
+5. Push ke GitHub; Vercel deploy ulang otomatis.
 
 ## Menjalankan di komputer sendiri
 
@@ -65,25 +72,26 @@ python -m pytest -v
 ```
 
 Baris kepala pytest menunjukkan sumber uji:
-- `Sumber uji: features.py + model_phishing.joblib ASLI`: hasil ini yang dilaporkan di Bab 6.5.
-- `Sumber uji: PENGGANTI TES`: berkas notebook belum ada. `test_parity.py` dilewati. **Jangan laporkan hasil ini sebagai hasil model.**
+- `Sumber uji: features.py + model_phishing.joblib ASLI`: hasil ini yang dilaporkan di Bab 6.
+- `Sumber uji: PENGGANTI TES`: hanya muncul bila berkas model tidak ada. `test_parity.py` dilewati. **Jangan laporkan hasil ini sebagai hasil model.**
 
 | Berkas tes | Isi |
 |---|---|
 | `test_parity.py` | Skor = `golden_cases.csv` (toleransi 1e-6), urutan fitur = `bundle["features"]` |
-| `test_edge_cases.py` | Aturan "bukan alamat" dengan `features.py` asli, input kosong, bukan URL, terlalu panjang, ekstrem (2.000 karakter, 50 subdomain, angka saja, IP, punycode, non-ASCII), tanpa skema, keputusan dari `threshold`, socket diblokir, tidak ada library jaringan |
+| `test_edge_cases.py` | Aturan "bukan alamat" dengan `features.py` asli, input kosong, bukan URL, terlalu panjang, ekstrem (2.000 karakter, 50 subdomain, angka saja, IP, punycode, non-ASCII), tanpa skema, keputusan dari `threshold`, maksimal 4 alasan, alasan kode negara tidak muncul, socket diblokir, tidak ada library jaringan |
 | `test_model_io.py` | Tanpa `kelas_phishing` memakai kelas 1 (notebook), kelas yang tidak ada di model dihentikan, urutan fitur berbeda dihentikan, `threshold` tidak valid |
 | `test_api.py` | `/api/periksa` dan `/api/info` lewat HTTP: JSON, input salah, badan rusak/terlalu besar, metode salah, path traversal, galat model jadi 500, URL tidak tercetak ke log |
 | `test_halaman.py` | Urutan bagian, tidak ada tautan yang bisa diklik, contoh perbandingan ada, JS tanpa `innerHTML`/penyimpanan, kata "aman"/"pasti"/"peluang"/"valid" hanya dalam penyangkalan, disclaimer ada, HTML tanpa atribut inline (CSP), `vercel.json` memuat berkas model |
 
 ## Deploy ke Vercel
 
-1. Unggah folder `phishing-checker/` ke repositori GitHub, termasuk keempat berkas notebook. `.venv-colab/` jangan ikut (sudah ada di `.gitignore`).
-2. Di https://vercel.com/new, impor repositori. Bila `phishing-checker/` bukan akar repo, isi **Root Directory** = `phishing-checker`. **Framework Preset**: Other. Build Command dan Output Directory biarkan kosong.
-3. Klik **Deploy**. Vercel memasang `requirements.txt` untuk fungsi `api/*.py` dan menyajikan `public/` sebagai halaman.
-4. Buka URL hasil deploy, lalu coba satu URL.
+Pengaturan yang dipakai (sudah online):
 
-Catatan ukuran: library model terpasang sekitar 410 MB di Linux (scipy, pandas, scikit-learn, numpy, xgboost). Batas fungsi Python Vercel saat ini 500 MB. Bila deploy gagal karena ukuran: (a) bila model terbaik bukan XGBoost, hapus `xgboost` dari `requirements.txt`; (b) bila XGBoost, ganti `xgboost` dengan `xgboost-cpu` versi yang sama (sekitar 60 MB lebih kecil). Jangan mengubah modelnya.
+1. Repositori GitHub diimpor di https://vercel.com/new.
+2. **Root Directory** = `phishing-checker`. **Application Preset** = **Other** (bukan Python). Build and Output Settings dan Environment Variables dibiarkan kosong. Peringatan "Possible configuration mismatch" boleh diabaikan.
+3. Vercel memasang `requirements.txt` untuk fungsi `api/*.py` dan menyajikan `public/` sebagai halaman. Setiap push ke `main` otomatis deploy ulang.
+
+Ukuran: library terpasang ±267 MB di Linux dengan `xgboost-cpu` (batas Vercel 500 MB). Jangan kembali ke paket `xgboost` biasa (533 MB, deploy gagal `LAMBDA_SIZE_EXCEEDED`).
 
 Permintaan pertama setelah lama tidak dipakai bisa lambat beberapa detik (cold start: model dimuat ulang).
 
@@ -100,16 +108,17 @@ phishing-checker/
   src/http_vercel.py      handler HTTP bersama, log dimatikan
   src/model_io.py         muat model, validasi fitur dan kelas phishing
   src/scoring.py          validasi input, skor, keputusan, alasan
-  dev_server.py           server lokal (rute sama dengan Vercel)
   features.py             salinan notebook Bab 3 Cell 8, JANGAN diedit
-  model_phishing.joblib   [belum ada] dari notebook Bab 5 Cell 16
-  model_info.json         [belum ada] dari notebook Bab 5 Cell 16
-  golden_cases.csv        [belum ada] dari notebook Bab 5 Cell 16 (hanya untuk tes)
-  requirements.txt        library fungsi Vercel
+  model_phishing.joblib   model XGBoost dari notebook Bab 5 Cell 16
+  model_info.json         nama model, metrik data uji, versi library (Bab 5 Cell 16)
+  golden_cases.csv        33 URL + skor notebook, hanya untuk tes (Bab 5 Cell 16)
+  requirements.txt        library fungsi Vercel (versi Colab, xgboost-cpu)
   vercel.json             konfigurasi fungsi + header keamanan (CSP)
   .vercelignore           berkas yang tidak ikut deploy
-  .python-version         3.12 (sama dengan Colab)
-  tests/                  pytest
+  .python-version         3.13 (sama dengan Colab)
+  dev_server.py           server lokal (rute sama dengan Vercel), tidak ikut deploy
+  dev_windows.py          penyesuai rng_state XGBoost khusus Windows, tidak ikut deploy
+  tests/                  pytest, tidak ikut deploy
 ```
 
 ## Keputusan desain yang tidak diatur system design
@@ -122,10 +131,7 @@ phishing-checker/
 - **Skor di tepi ambang**: keputusan dihitung dari skor mentah tanpa pembulatan (skor 0,4996 tetap hijau). Skor tidak dikirim ke halaman.
 - **Keterbatasan di halaman** mengikuti notebook, bukan kalimat system design bagian 7 ("hasil per domain jauh lebih rendah daripada pembagian acak"). Notebook Bab 4 Cell 18 mencatat selisih F1 split acak dan split per domain hanya sekitar 0,006, jadi kalimat itu tidak dipakai. Diganti dengan keterbatasan yang disebut notebook: fitur hanya dari nama host, data sekitar 2023 dan belum diuji lintas waktu, serta pengenalan IP hanya IPv4.
 - **Arti 15 fitur** di halaman sama persis dengan `arti_fitur` di notebook Bab 3 Cell 17.
+- **Kalimat alasan** berasal dari system design bagian 6, kecuali kalimat untuk hasil tanpa pemicu (merah: "gabungan 15 ciri nama host mirip pola URL phishing pada data latih"; hijau: "pola nama host tidak mirip phishing pada data latih. Ini tidak menjamin tautan aman."), yang disesuaikan dengan format "Berdasarkan alamat …".
 - **Nama host di kalimat alasan** diambil dengan `urllib.parse.urlsplit` (mengurai teks saja, tanpa DNS).
-- **Contoh perbandingan** tidak menampilkan skor, karena skor tidak boleh ditulis di kode (system design bagian 9). Penjelasannya ditulis tangan sebagai edukasi, bukan keluaran model. URL phishing di contoh dibuat-buat dan diberi label "contoh ilustrasi".
-
-## Yang perlu dicek setelah berkas asli terpasang
-
-- `test_parity.py` lulus (bukti skor aplikasi sama dengan notebook dan arah label benar).
-- Bagian "Model dan hasil pengujian" di halaman menampilkan angka yang sama dengan Bab 5 Cell 13 dan 15.
+- **Contoh perbandingan** tidak menampilkan skor, karena skor tidak boleh ditulis di kode (system design bagian 9). Penjelasannya ditulis tangan sebagai edukasi, bukan keluaran model. URL phishing di contoh dibuat-buat dan diberi label "contoh ilustrasi". Model asli memberi hasil yang sama (resmi hijau, ilustrasi merah).
+- **Memori fungsi** tidak diatur di `vercel.json`; Vercel memakai bawaannya.
