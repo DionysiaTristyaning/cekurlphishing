@@ -7,7 +7,9 @@ Terakhir diperbarui: 28-11-2026. Baca ini dulu sebelum melanjutkan.
 - **Aplikasi online:** https://phishingchecker-tau.vercel.app (Vercel, proyek `phishingchecker`, tim Hobby `bookpos`).
 - **Repo:** https://github.com/DionysiaTristyaning/cekurlphishing (branch `main`). Setiap push ke `main` otomatis deploy ulang. Push dilakukan pemilik proyek sendiri; Claude hanya memandu, tanpa baris co-author.
 - Aplikasi ada di `phishing-checker/`: HTML/CSS/JS (`public/`) + fungsi Python (`api/`, `src/`).
-- Model: **XGBoost skenario B** dari `Deteksi_URL_Phishing_SkenarioB (2).ipynb` (Bab 5 Cell 16). `features.py` disalin apa adanya dari Bab 3 Cell 8.
+- Model: **XGBoost skenario B** dari notebook final `Fix_Deteksi_URL_Phishing_SkenarioB.ipynb` (Bab 5 Cell 16). `features.py` disalin apa adanya dari Bab 3 Cell 8.
+- Notebook di Colab (untuk dosen): https://colab.research.google.com/drive/1EhN8J1War2Kvc0WxNORJ5Xt9D1rPokjs (Share → Anyone with the link → Viewer).
+- Notebook final dicek 28-11-2026: 70 sel kode semua punya output, tidak ada error, tidak ada kata Streamlit, `features.py` identik, output Bab 4 Cell 11, Bab 4 Cell 18, dan Bab 5 Cell 3 sama persis dengan versi sebelumnya (model sama), Bab 5 Cell 17 ada beserta angkanya.
 - **72 tes lulus dengan model asli**, termasuk parity (skor aplikasi = notebook, toleransi 1e-6).
 - Situs online diuji dengan 33 baris `golden_cases.csv`: 31 keputusan sama dengan notebook, 0 berbeda, 2 masukan ekstrem sengaja ditolak validasi.
 - Screenshot model asli ada di `pratinjau_ui/` (7 gambar, dibuat 27-11 sebelum alasan kode negara dihapus; gambar `3_hijau.png` masih memuat kalimat itu).
@@ -63,7 +65,7 @@ Terakhir diperbarui: 28-11-2026. Baca ini dulu sebelum melanjutkan.
 
 ## Dukungan data untuk kalimat alasan (data latih, rata-rata phishing 42,7%)
 
-Dihitung di notebook, Bab 5 Cell 17, pada data latih (28-11-2026). Tangkapan layar disimpan pemilik proyek untuk laporan Bab 6.3. Sel ini ada di versi Colab; file `.ipynb` di repo belum memuatnya sampai notebook final diunggah.
+Dihitung di notebook, Bab 5 Cell 17, pada data latih (28-11-2026). Tangkapan layar disimpan pemilik proyek untuk laporan Bab 6.3. Sel ini ada di notebook final `Fix_Deteksi_URL_Phishing_SkenarioB.ipynb`.
 
 | Kalimat alasan | n | % phishing |
 |---|---|---|
@@ -84,12 +86,12 @@ Catatan Bab 5.5: `free_host` 100% phishing berarti dataset tidak berisi situs sa
 
 - **Teks pengganti "Pemilihan model" di Bab 1.4:** "Pemilihan model dilakukan pada data latih dengan validasi silang 5 lipatan per domain (GroupKFold), berdasarkan F1-score kelas phishing. Bila dua model berselisih kurang dari 0,005, dipilih yang selisih skor latih–validasinya paling kecil, lalu ROC-AUC tertinggi. Data uji dipakai satu kali untuk evaluasi akhir model terpilih. Batas seri dan aturan pemecah seri ditetapkan setelah melihat hasil validasi."
 - Recall tetap target keberhasilan, bukan kunci pemilihan. Hasil: 2 dari 5 target model tercapai (presisi, ROC-AUC); target prototype tercapai.
-- Bab 1 dan Bab 6 laporan sudah menulis Vercel. **Bab 1 notebook masih menulis Streamlit.**
+- Bab 1 dan Bab 6 laporan sudah menulis Vercel. Bab 1 notebook final juga sudah tidak menulis Streamlit.
+- Notebook yang dipegang dosen masih versi lama (tanpa Bab 5 Cell 17, Bab 1 masih Streamlit). Bila memungkinkan, kirim link Colab atau versi final ke dosen.
 - Samakan nama dataset di sampul dan 2.1 laporan ("Phishing URL - Websites Dataset") dengan notebook: "PhiUSIIL Phishing URL (Website) Dataset".
 - URL BRI resmi sudah dicek: pemberitaan yang mengutip BRI menyebut https://ib.bri.co.id.
 
 ## Masih ditunggu
 
 1. Ambil screenshot baru dari situs online setelah perubahan 28-11 ter-deploy (`pratinjau_ui/` sudah usang; `3_hijau.png` masih memuat alasan kode negara).
-2. Ganti nama file notebook menjadi tanpa "(2)" saat mengunggah versi final, lalu perbarui penyebutannya di catatan ini dan README.
-3. Undangan collaborator ke akun `kenan-bot` masih menunggu diterima. Pastikan akun itu memang milik teman yang dimaksud.
+2. Undangan collaborator ke akun `kenan-bot` masih menunggu diterima. Pastikan akun itu memang milik teman yang dimaksud.

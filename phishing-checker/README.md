@@ -4,6 +4,8 @@ Prototype Bab 6 laporan AM552 Data Science of IS. Aplikasi web satu halaman ini 
 
 **Aplikasi online:** https://phishingchecker-tau.vercel.app
 
+**Notebook:** `../Fix_Deteksi_URL_Phishing_SkenarioB.ipynb` (versi final, juga di [Colab](https://colab.research.google.com/drive/1EhN8J1War2Kvc0WxNORJ5Xt9D1rPokjs))
+
 Aplikasi tidak pernah membuka, mengunduh, atau mencari URL yang dimasukkan. URL juga tidak disimpan atau dicatat: URL dikirim lewat badan POST (bukan query string), log server dimatikan, dan halaman tidak memakai cookie atau localStorage.
 
 Spesifikasi awal ada di `../systemdesign.md.md`, dengan perubahan di bawah ini.
@@ -12,7 +14,7 @@ Spesifikasi awal ada di `../systemdesign.md.md`, dengan perubahan di bawah ini.
 
 | System design | Sekarang | Alasan |
 |---|---|---|
-| Platform Streamlit, deploy ke Streamlit Community Cloud | **HTML/CSS/JS + fungsi Python di Vercel** | Pemilik proyek lebih paham Vercel dan template tidak mewajibkan Streamlit. **Bab 1 dan Bab 6 laporan perlu diubah** (saat ini menulis "berbasis Streamlit"). |
+| Platform Streamlit, deploy ke Streamlit Community Cloud | **HTML/CSS/JS + fungsi Python di Vercel** | Pemilik proyek lebih paham Vercel dan template tidak mewajibkan Streamlit. Bab 1 dan Bab 6 laporan serta Bab 1 notebook sudah menyebut Vercel. |
 | 3 tab (Satu URL, Banyak URL, Tentang model) | **Satu halaman**: judul → tujuan & manfaat → input → hasil → contoh perbandingan → cara kerja & batasan | Permintaan pemilik proyek |
 | Tingkat Rendah / Sedang / Tinggi (`tier_batas`) | **Dua kelas**: merah "Terindikasi phishing" bila skor ≥ `bundle["threshold"]`, hijau "Tidak terindikasi phishing" bila di bawahnya | Bab 1.3: klasifikasi biner. Ambang tetap dibaca dari model |
 | Kartu hasil memuat "Skor risiko 72 / 100" dan bilah skor | **Tanpa angka skor dan tanpa bilah.** Hasil hanya merah atau hijau. API tidak mengirim skor | Permintaan pemilik proyek: angka skor mudah disalahartikan sebagai persentase. Ambang keputusan (0,5) tetap disebut di bagian "Cara kerja" |
