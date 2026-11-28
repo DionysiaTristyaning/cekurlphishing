@@ -1,0 +1,55 @@
+{
+  "nama_model": "XGBoost",
+  "skenario": "B (15 fitur host, split per domain)",
+  "fitur": [
+    "host_length",
+    "num_subdomains",
+    "num_labels",
+    "longest_label_len",
+    "host_digits",
+    "host_digit_ratio",
+    "host_hyphens",
+    "host_entropy",
+    "tld_length",
+    "tld_is_classic",
+    "tld_is_cc",
+    "is_ip",
+    "has_punycode",
+    "free_host",
+    "kw_in_host"
+  ],
+  "threshold": 0.5,
+  "tier_batas": [
+    0.3,
+    0.7
+  ],
+  "tanggal": "2026-11-27",
+  "random_state": 42,
+  "ukuran_data": {
+    "latih": 188086,
+    "uji": 47284
+  },
+  "metrik_data_uji": {
+    "Akurasi": 0.8251,
+    "Presisi": 0.9236,
+    "Recall": 0.6421,
+    "F1": 0.7575,
+    "Macro F1": 0.8104,
+    "ROC-AUC": 0.8578
+  },
+  "target": {
+    "Recall": 0.85,
+    "Presisi": 0.8,
+    "Macro F1": 0.82,
+    "Akurasi": 0.85,
+    "ROC-AUC": 0.85
+  },
+  "versi": {
+    "python": "3.13.18",
+    "scikit-learn": "1.6.1",
+    "xgboost": "3.4.1",
+    "joblib": "1.6.0",
+    "pandas": "2.2.3",
+    "numpy": "2.4.6"
+  }
+}

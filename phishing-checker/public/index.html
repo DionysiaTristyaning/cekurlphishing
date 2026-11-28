@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Periksa pola alamat tautan sebelum Anda mengkliknya.">
+  <title>Pemeriksa URL Phishing</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='%231F4FD8' stroke-width='3'/%3E%3Cpath d='M21 21l7 7' stroke='%231F4FD8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="wadah">
+    <div id="banner-pratinjau" class="pesan pesan-peringatan" role="status" hidden>
+      PRATINJAU TAMPILAN: memakai model tiruan, hasil merah/hijau tidak bermakna. Model asli dari notebook belum dipasang.
+    </div>
+
+    <!-- 1. Judul -->
+    <header>
+      <h1>Pemeriksa URL Phishing</h1>
+      <p class="subjudul">Periksa pola alamat tautan sebelum Anda mengkliknya.</p>
+    </header>
+
+    <!-- 2. Tujuan & manfaat (diringkas dari Bab 1 Business Understanding) -->
+    <section class="panel" aria-labelledby="judul-tujuan">
+      <h2 id="judul-tujuan">Tujuan</h2>
+      <p>Membantu Anda mengenali apakah sebuah alamat URL terindikasi phishing berdasarkan
+        karakteristik alamatnya, sehingga keputusan untuk membuka tautan atau tidak diambil
+        dengan dasar yang lebih kuat.</p>
+      <h2>Manfaat</h2>
+      <ul>
+        <li>Pemeriksaan awal sebelum membuka tautan dari email, chat, atau SMS.</li>
+        <li>Menunjukkan alasan di balik hasil, supaya Anda ikut belajar mengenali tanda-tanda
+          phishing. Menurut Indeks Masyarakat Digital Indonesia 2025, 36,3% responden belum
+          mengetahui tanda-tanda phishing.</li>
+        <li>Membantu Anda lebih waspada dan mengurangi risiko membuka situs palsu yang meminta
+          data pribadi, kata sandi, atau data keuangan.</li>
+      </ul>
+      <p class="ket">Hasil pemeriksaan adalah informasi pendukung, bukan pengganti antivirus,
+        filter email, atau penilaian Anda sendiri.</p>
+    </section>
+
+    <!-- 3. Input -->
+    <section aria-labelledby="judul-periksa">
+      <h2 id="judul-periksa">Periksa tautan</h2>
+      <form id="form-periksa" novalidate>
+        <label for="url" class="label">Tempel alamat URL</label>
+        <div class="baris-input">
+          <input id="url" name="url" type="text" inputmode="url" autocomplete="off"
+                 autocapitalize="off" spellcheck="false" maxlength="4096"
+                 placeholder="https://contoh.com/halaman">
+          <button type="submit" class="tombol tombol-utama" id="tombol-periksa">Periksa</button>
+        </div>
+      </form>
+      <!-- 4. Hasil -->
+      <div id="hasil" aria-live="polite"></div>
+
+      <!-- Contoh perbandingan: hanya teks, tidak bisa diklik -->
+      <div class="banding" aria-labelledby="judul-banding">
+        <h3 id="judul-banding">Contoh: halaman login yang sama, alamat berbeda</h3>
+        <p class="ket">Hanya untuk dibaca. Alamat ini bukan tautan dan tidak bisa diklik.</p>
+        <div class="banding-isi">
+          <div class="banding-baris hijau">
+            <div class="banding-label"><span class="ikon" aria-hidden="true">✓</span> Resmi</div>
+            <code class="banding-url">https://ib.<b>bri.co.id</b>/</code>
+            <p>Nama domain pemiliknya <b>bri.co.id</b>, berada di ujung kanan nama host.</p>
+          </div>
+          <div class="banding-baris merah">
+            <div class="banding-label"><span class="ikon" aria-hidden="true">✕</span> Phishing <span class="ket">(contoh ilustrasi)</span></div>
+            <code class="banding-url">http://bri.co.id-login.<b>verifikasi-akun.xyz</b>/ib/</code>
+            <p>Terlihat ada “bri.co.id”, tetapi domain sebenarnya <b>verifikasi-akun.xyz</b>.
+              Nama bank hanya ditempel di depan untuk mengelabui.</p>
+          </div>
+        </div>
+        <p class="ket">Tips: baca nama host (bagian sebelum garis miring pertama) dari kanan.
+          Akhiran domain (mis. <b>.co.id</b>, <b>.xyz</b>) beserta satu nama tepat di depannya
+          menunjukkan pemilik situs, bukan kata yang muncul di bagian depan.</p>
+      </div>
+    </section>
+
+    <!-- 5. Cara kerja & batasan -->
+    <section class="cara-kerja" aria-labelledby="judul-cara">
+      <h2 id="judul-cara">Cara kerja &amp; batasan deteksi</h2>
+      <p><strong>Dasar penilaian.</strong> Aplikasi hanya membaca teks alamat URL, tanpa membuka
+        situsnya. Dari nama host dihitung 15 ciri (tabel di bawah), lalu model klasifikasi yang
+        dilatih pada data PhiUSIIL memutuskan satu dari dua kelas:
+        <strong>terindikasi phishing</strong> (merah) atau <strong>tidak terindikasi phishing</strong>
+        (hijau). Keputusan memakai ambang klasifikasi bawaan model, yaitu
+        <span class="isi-ambang">…</span>.</p>
+      <p><strong>Alasan</strong> pada hasil disusun dari aturan sederhana atas ciri-ciri tersebut
+        (mis. hosting gratis, alamat IP, banyak angka atau tanda hubung). Ini penjelasan perkiraan,
+        bukan penjelasan resmi dari model.</p>
+
+      <details>
+        <summary>Model dan hasil pengujian</summary>
+        <div id="info-model"><p class="ket">Memuat…</p></div>
+      </details>
+
+      <details>
+        <summary>15 ciri yang dihitung dari alamat</summary>
+        <table class="tabel tabel-kode">
+          <thead><tr><th scope="col">Fitur</th><th scope="col">Arti</th></tr></thead>
+          <tbody id="tabel-arti-fitur"></tbody>
+        </table>
+      </details>
+
+      <h3>Keterbatasan</h3>
+      <ul>
+        <li>Model hanya memakai 15 ciri dari nama host, bukan isi halaman, path, query, atau reputasi situs.</li>
+        <li>Angka pengujian di atas berasal dari pembagian data per domain: situs pada data uji tidak
+          pernah muncul di data latih.</li>
+        <li>Sebagian besar URL di dataset dikumpulkan sekitar tahun 2023 dan model belum diuji lintas
+          waktu, sehingga pola phishing yang lebih baru bisa terlewat.</li>
+        <li>Model bisa melewatkan sebagian URL phishing (recall tidak sempurna) dan bisa menandai
+          situs sah.</li>
+        <li>Alamat IP hanya dikenali dalam bentuk IPv4 (mis. 192.168.1.1). Alamat IPv6 belum dikenali,
+          dan pola IP hanya dicek bentuknya, sehingga 999.999.999.999 pun dianggap alamat IP.</li>
+      </ul>
+      <p class="disclaimer">Alat ini menilai pola teks alamat saja, tanpa membuka situs. Hasil hijau
+        <strong>bukan</strong> jaminan tautan aman, dan hasil merah bukan bukti pasti phishing. Model
+        dilatih pada dataset PhiUSIIL dan bisa keliru pada pola baru. Jika ragu, jangan masukkan data
+        pribadi dan verifikasi lewat situs resmi.</p>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

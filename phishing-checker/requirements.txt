@@ -1,0 +1,10 @@
+# Dipakai Vercel untuk fungsi api/*.py.
+# Versi SAMA dengan Colab saat model dilatih (model_info.json -> "versi", 27-11-2026).
+# Jangan diganti: versi berbeda bisa membuat model gagal dimuat atau skornya berbeda.
+# Model terbaik XGBoost, jadi xgboost wajib ada.
+# Bila deploy gagal karena ukuran (> 500 MB), ganti xgboost dengan xgboost-cpu==3.4.1.
+scikit-learn==1.6.1
+xgboost==3.4.1
+pandas==2.2.3
+numpy==2.4.6
+joblib==1.6.0
