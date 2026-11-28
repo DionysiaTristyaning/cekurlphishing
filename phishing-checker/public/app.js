@@ -174,6 +174,11 @@ async function muatInfo() {
     }
     // Format model_info.json dari notebook Bab 5 Cell 16
     const m = i.metrik_data_uji || {};
+    if (typeof m.Recall === "number") {
+      const lolos = Math.round((1 - m.Recall) * 100);
+      $("#ket-recall").textContent = `Pada data uji, sekitar ${lolos}% URL phishing lolos tanpa peringatan `
+        + `(recall ${String(m.Recall.toFixed(4)).replace(".", ",")}), dan model juga bisa menandai situs sah.`;
+    }
     const ukuran = i.ukuran_data || {};
     wadah.replaceChildren(
       el("ul", {},
@@ -182,7 +187,7 @@ async function muatInfo() {
         el("li", {}, el("strong", {}, "Jumlah fitur: "), angka(Array.isArray(i.fitur) ? i.fitur.length : undefined)),
         el("li", {}, el("strong", {}, "Data latih: "), `${angka(ukuran.latih)} URL`),
         el("li", {}, el("strong", {}, "Data uji: "), `${angka(ukuran.uji)} URL`),
-        el("li", {}, el("strong", {}, "Sumber data: "), "PhiUSIIL Phishing URL Dataset (Kaggle)")),
+        el("li", {}, el("strong", {}, "Sumber data: "), "PhiUSIIL Phishing URL (Website) Dataset (Kaggle)")),
       el("table", { class: "tabel" },
         el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Metrik"), el("th", { scope: "col" }, "Nilai pada data uji"))),
         el("tbody", {}, ...["Akurasi", "Presisi", "Recall", "F1", "Macro F1", "ROC-AUC"]

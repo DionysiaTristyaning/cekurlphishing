@@ -1,3 +1,5 @@
+> Digantikan oleh `phishing-checker/README.md`; platform dan tampilan telah berubah.
+
 # DESIGN SYSTEM & SPEC PROTOTYPE: Pemeriksa URL Phishing
 
 Dokumen ini adalah sumber kebenaran untuk membangun prototype (Bab 6 laporan AM552 Data Science of IS).

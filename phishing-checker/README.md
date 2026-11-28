@@ -37,7 +37,7 @@ Label hijau sengaja **bukan** "valid" atau "aman", karena skor rendah tidak menj
 | Versi library | Sama dengan Colab: Python 3.13, scikit-learn 1.6.1, xgboost 3.4.1 (`xgboost-cpu`), pandas 2.2.3, numpy 2.4.6, joblib 1.6.0 |
 | Tes | **72 lulus dengan model asli**, termasuk parity (skor aplikasi = notebook, toleransi 1e-6) |
 | Deploy Vercel | **Online.** 33 baris `golden_cases.csv` diuji ke situs: 31 keputusan sama dengan notebook, 0 berbeda, 2 masukan ekstrem ("bukan url", teks kosong) sengaja ditolak validasi |
-| URL resmi BRI di contoh perbandingan (`https://ib.bri.co.id/`) | Perlu dicek ulang oleh pemilik proyek |
+| URL resmi BRI di contoh perbandingan (`https://ib.bri.co.id/`) | Sudah dicek: pemberitaan yang mengutip BRI menyebut https://ib.bri.co.id |
 
 Bila berkas model hilang atau tidak cocok, API menjawab galat 500 dengan pesan yang menyebut masalahnya, dan halaman menampilkannya. Aplikasi tidak menebak.
 
@@ -135,3 +135,5 @@ phishing-checker/
 - **Nama host di kalimat alasan** diambil dengan `urllib.parse.urlsplit` (mengurai teks saja, tanpa DNS).
 - **Contoh perbandingan** tidak menampilkan skor, karena skor tidak boleh ditulis di kode (system design bagian 9). Penjelasannya ditulis tangan sebagai edukasi, bukan keluaran model. URL phishing di contoh dibuat-buat dan diberi label "contoh ilustrasi". Model asli memberi hasil yang sama (resmi hijau, ilustrasi merah).
 - **Memori fungsi** tidak diatur di `vercel.json`; Vercel memakai bawaannya.
+- **Butir keterbatasan recall** dihitung di browser dari `model_info.json` ("sekitar 36% URL phishing lolos … recall 0,6421"), jadi ikut berubah bila model diperbarui. Teks cadangan di HTML hanya tampil bila info model gagal dimuat.
+- **Semua kalimat alasan didukung data latih** (proporsi phishing 83–100% pada tiap pemicu, rata-rata 42,7%); rinciannya di `../CATATAN_LANJUTAN.md`. Pemicu kode negara (42,4%) dihapus.

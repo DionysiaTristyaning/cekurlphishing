@@ -44,6 +44,10 @@ Terakhir diperbarui: 28-11-2026. Baca ini dulu sebelum melanjutkan.
 | Keterbatasan (27-11) | Mengikuti notebook. Kalimat spec "hasil per domain jauh lebih rendah daripada split acak" dihapus karena notebook Bab 4 Cell 18 mencatat selisihnya hanya ~0,006 F1 |
 | Arti 15 fitur (27-11) | Sama persis dengan `arti_fitur` notebook Bab 3 Cell 17 |
 | xgboost-cpu (28-11) | `xgboost` biasa di Linux ikut memasang library NVIDIA 205 MB → 533 MB, melebihi batas Vercel 500 MB. `xgboost-cpu` 3.4.1 → ±267 MB. Tes parity tetap lulus |
+| Pemilihan model (28-11) | **Tetap XGBoost (pilihan A).** Yang diperbaiki teks Bab 1.4 laporan, bukan modelnya. Memilih model dari data uji = kebocoran. RF vs XGBoost: selisih recall 0,0006 (CV) dan 0,0028 (uji), tidak beda nyata (bootstrap per domain F1 −0,0016 s.d. +0,0026); gap latih-val XGBoost lebih kecil (0,0217 vs 0,0339). Teks pengganti Bab 1.4 ada di bagian "Untuk laporan" |
+| Keterbatasan recall (28-11) | Butir keterbatasan kini dihitung dari `model_info.json`: "Pada data uji, sekitar 36% URL phishing lolos tanpa peringatan (recall 0,6421)…" |
+| Nama dataset (28-11) | Halaman memakai "PhiUSIIL Phishing URL (Website) Dataset (Kaggle)", sama dengan notebook |
+| Repo Public (28-11) | Tetap **Public** agar dosen bisa membuka, kecuali dosen meminta private |
 | `"memory"` di vercel.json (28-11) | Dihapus; Vercel memakai bawaannya |
 | Lingkungan lokal (28-11) | `.venv` lama (streamlit, playwright, 715 MB) dihapus. Pakai `.venv-colab` (Python 3.13, versi Colab, xgboost-cpu) |
 | Model di Windows | Model dari Colab tidak bisa dimuat langsung di Windows (format `rng_state`). `dev_windows.py` menyesuaikan hanya di Windows untuk tes/server lokal; tidak ikut deploy |
@@ -57,11 +61,31 @@ Terakhir diperbarui: 28-11-2026. Baca ini dulu sebelum melanjutkan.
 | `https://k1ikbca.com` | Hijau (0,354) | False negative | Typosquatting (l → 1); model tidak mengenal nama merek, fiturnya hampir sama dengan `klikbca.com` (0,218) |
 | `http://bri.co.id-login.verifikasi-akun.xyz/ib/` | Merah | Benar | Kata mencurigakan, banyak subdomain, banyak tanda hubung |
 
+## Dukungan data untuk kalimat alasan (data latih, rata-rata phishing 42,7%)
+
+Dihitung pemilik proyek di luar notebook (28-11-2026):
+
+| Kalimat alasan | n | % phishing |
+|---|---|---|
+| `kw_in_host ≥ 1` | 5.371 | 83,1% |
+| `free_host = 1` | 21.668 | 100% |
+| `is_ip = 1` | 497 | 100% |
+| `has_punycode = 1` | 128 | 100% |
+| subdomain ≥ 2 / angka ≥ 4 / tanda hubung ≥ 2 | | 88,7% / 98,3% / 93,4% |
+| `tld_is_cc = 1` (dihapus) | | 42,4% (vs 42,9% lainnya) |
+
+Catatan Bab 5.5: `free_host` 100% phishing berarti dataset tidak berisi situs sah di blogspot, github.io, dan sejenisnya. Di dunia nyata situs sah ada di sana, jadi model akan menandainya merah. Itu bias dataset.
+
+## Untuk laporan
+
+- **Teks pengganti "Pemilihan model" di Bab 1.4:** "Pemilihan model dilakukan pada data latih dengan validasi silang 5 lipatan per domain (GroupKFold), berdasarkan F1-score kelas phishing. Bila dua model berselisih kurang dari 0,005, dipilih yang selisih skor latih–validasinya paling kecil, lalu ROC-AUC tertinggi. Data uji dipakai satu kali untuk evaluasi akhir model terpilih. Batas seri dan aturan pemecah seri ditetapkan setelah melihat hasil validasi."
+- Recall tetap target keberhasilan, bukan kunci pemilihan. Hasil: 2 dari 5 target model tercapai (presisi, ROC-AUC); target prototype tercapai.
+- Bab 1 dan Bab 6 laporan sudah menulis Vercel. **Bab 1 notebook masih menulis Streamlit.**
+- Samakan nama dataset di sampul dan 2.1 laporan ("Phishing URL - Websites Dataset") dengan notebook: "PhiUSIIL Phishing URL (Website) Dataset".
+- URL BRI resmi sudah dicek: pemberitaan yang mengutip BRI menyebut https://ib.bri.co.id.
+
 ## Masih ditunggu
 
-1. **Laporan:** ganti "berbasis Streamlit" di Bab 1 dan Bab 6 menjadi aplikasi web di Vercel, cantumkan alamat situs.
-2. **Notebook dan target:** pastikan notebook yang dipegang dosen (SkenarioB atau Eksplor) dan target keberhasilan Bab 1.4 (0,85 atau 0,90) konsisten dengan laporan.
-3. **Cek ulang** bahwa `https://ib.bri.co.id/` memang alamat login resmi BRI.
-4. **Repo masih Public** (siapa pun bisa melihat). Pertimbangkan ubah ke Private lewat Settings → Manage visibility. Tidak memengaruhi situs Vercel.
-5. Undangan collaborator ke akun `kenan-bot` masih menunggu diterima. Pastikan akun itu memang milik teman yang dimaksud.
-6. Opsional: perbarui screenshot `pratinjau_ui/3_hijau.png` (masih memuat alasan kode negara yang sudah dihapus).
+1. Ambil screenshot baru dari situs online setelah perubahan 28-11 ter-deploy (`pratinjau_ui/` sudah usang; `3_hijau.png` masih memuat alasan kode negara).
+2. Ganti nama file notebook menjadi tanpa "(2)" saat mengunggah versi final, lalu perbarui penyebutannya di catatan ini dan README.
+3. Undangan collaborator ke akun `kenan-bot` masih menunggu diterima. Pastikan akun itu memang milik teman yang dimaksud.
