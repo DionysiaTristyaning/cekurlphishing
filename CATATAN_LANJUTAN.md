@@ -63,16 +63,20 @@ Terakhir diperbarui: 28-11-2026. Baca ini dulu sebelum melanjutkan.
 
 ## Dukungan data untuk kalimat alasan (data latih, rata-rata phishing 42,7%)
 
-Dihitung pemilik proyek di luar notebook (28-11-2026):
+Dihitung di notebook, Bab 5 Cell 17, pada data latih (28-11-2026). Tangkapan layar disimpan pemilik proyek untuk laporan Bab 6.3. Sel ini ada di versi Colab; file `.ipynb` di repo belum memuatnya sampai notebook final diunggah.
 
 | Kalimat alasan | n | % phishing |
 |---|---|---|
-| `kw_in_host ≥ 1` | 5.371 | 83,1% |
 | `free_host = 1` | 21.668 | 100% |
 | `is_ip = 1` | 497 | 100% |
 | `has_punycode = 1` | 128 | 100% |
-| subdomain ≥ 2 / angka ≥ 4 / tanda hubung ≥ 2 | | 88,7% / 98,3% / 93,4% |
-| `tld_is_cc = 1` (dihapus) | | 42,4% (vs 42,9% lainnya) |
+| `kw_in_host ≥ 1` | 5.371 | 83,1% |
+| `num_subdomains ≥ 2` | 12.493 | 88,7% |
+| `host_digits ≥ 4` | 16.412 | 98,3% |
+| `host_hyphens ≥ 2` | 12.166 | 93,4% |
+| `tld_is_cc = 1` (alasan dihapus) | 55.295 | 42,4% |
+| TLD lain | 19.150 | 90,9% |
+| Rata-rata data latih | | 42,7% |
 
 Catatan Bab 5.5: `free_host` 100% phishing berarti dataset tidak berisi situs sah di blogspot, github.io, dan sejenisnya. Di dunia nyata situs sah ada di sana, jadi model akan menandainya merah. Itu bias dataset.
 

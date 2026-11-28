@@ -135,5 +135,5 @@ phishing-checker/
 - **Nama host di kalimat alasan** diambil dengan `urllib.parse.urlsplit` (mengurai teks saja, tanpa DNS).
 - **Contoh perbandingan** tidak menampilkan skor, karena skor tidak boleh ditulis di kode (system design bagian 9). Penjelasannya ditulis tangan sebagai edukasi, bukan keluaran model. URL phishing di contoh dibuat-buat dan diberi label "contoh ilustrasi". Model asli memberi hasil yang sama (resmi hijau, ilustrasi merah).
 - **Memori fungsi** tidak diatur di `vercel.json`; Vercel memakai bawaannya.
-- **Butir keterbatasan recall** dihitung di browser dari `model_info.json` ("sekitar 36% URL phishing lolos … recall 0,6421"), jadi ikut berubah bila model diperbarui. Teks cadangan di HTML hanya tampil bila info model gagal dimuat.
-- **Semua kalimat alasan didukung data latih** (proporsi phishing 83–100% pada tiap pemicu, rata-rata 42,7%); rinciannya di `../CATATAN_LANJUTAN.md`. Pemicu kode negara (42,4%) dihapus.
+- **Butir keterbatasan recall** dihitung di browser dari `model_info.json` ("sekitar 36% URL phishing lolos … recall 0,6421"), jadi ikut berubah bila model diperbarui. Teks cadangan di HTML ("Model bisa melewatkan URL phishing (recall di bawah 1) dan bisa menandai situs sah.") netral dan hanya tampil bila info model gagal dimuat.
+- **Semua kalimat alasan didukung data latih** (proporsi phishing 83,1–100% pada tiap pemicu, rata-rata 42,7%), dihitung di notebook Bab 5 Cell 17; rinciannya di `../CATATAN_LANJUTAN.md`. Pemicu kode negara (42,4%) dihapus.
